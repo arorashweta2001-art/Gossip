@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Study Gossip Buddy 📖✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fff9f0;
+  --ink: #1a1025;
+  --card: #ffffff;
+  --pop1: #ff4d8d;
+  --pop2: #7c3aed;
+  --pop3: #0ea5e9;
+  --pop4: #f59e0b;
+  --pop5: #10b981;
+  --soft1: #ffe4f0;
+  --soft2: #ede9fe;
+  --soft3: #e0f2fe;
+  --soft4: #fef3c7;
+  --soft5: #d1fae5;
+  --muted: #7c6f8a;
+  --border: #e5d8f5;
+}
+
+html { font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── ANIMATED BG DOTS ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255,77,141,0.08) 1px, transparent 1px),
+    radial-gradient(circle, rgba(124,58,237,0.06) 1px, transparent 1px);
+  background-size: 32px 32px, 52px 52px;
+  background-position: 0 0, 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  z-index: 10;
+  background: var(--ink);
+  padding: 0;
+  overflow: hidden;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  position: relative;
+}
+.header-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #ff4d8d22 0%, #7c3aed22 50%, #0ea5e922 100%);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+.logo-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--pop1), var(--pop2));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 16px rgba(255,77,141,0.4);
+  animation: logoFloat 3s ease-in-out infinite;
+}
+@keyframes logoFloat {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+.logo-text h1 {
+  font-family: 'Boogaloo', cursive;
+  font-size: 1.6rem;
+  color: #fff;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.logo-text p {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.55);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.header-stats {
+  display: flex;
+  gap: 10px;
+  position: relative;
+}
+.stat-chip {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fff;
+  transition: background 0.2s;
+}
+.stat-chip .label { opacity: 0.6; font-weight: 600; font-size: 0.75rem; }
+.stat-chip.xp { border-color: rgba(245,158,11,0.4); }
+.stat-chip.streak { border-color: rgba(255,77,141,0.4); }
+
+/* ── TICKER ── */
+.ticker-wrap {
+  background: linear-gradient(90deg, var(--pop1), var(--pop2), var(--pop3), var(--pop4), var(--pop1));
+  background-size: 300% 100%;
+  animation: tickerBg 8s linear infinite;
+  padding: 7px 0;
+  overflow: hidden;
+}
+@keyframes tickerBg { 0% { background-position: 0% 0%; } 100% { background-position: 300% 0%; } }
+.ticker {
+  display: flex;
+  gap: 0;
+  white-space: nowrap;
+  animation: tickerScroll 25s linear infinite;
+}
+@keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0 28px;
+}
+.ticker-item::after { content: ' ✦ '; opacity: 0.6; }
+
+/* ── LAYOUT ── */
+.layout {
+  position: relative;
+  z-index: 10;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone {
+  background: var(--card);
+  border: 3px dashed var(--border);
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, var(--pop1), var(--pop2), var(--pop3), var(--pop4));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: transparent;
+}
+.upload-zone:hover::before, .upload-zone.dragover::before { opacity: 1; }
+.upload-zone:hover, .upload-zone.dragover {
+  background: #fff;
+}
+.upload-emoji { font-size: 2.6rem; display: block; margin-bottom: 8px; animation: bounce 2s ease-in-out infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+.upload-zone h2 { font-size: 1.1rem; font-weight: 900; color: var(--ink); }
+.upload-zone p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+.upload-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  background: linear-gradient(135deg, var(--pop1), var(--pop2));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 11px 26px;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(255,77,141,0.35);
+  transition: all 0.2s;
+}
+.upload-btn-label:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(255,77,141,0.45); }
+.upload-file-input { display: none; }
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  background: var(--soft5);
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.or-divider::before, .or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.default-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  background: var(--soft4);
+  border: 1.5px solid #fcd34d;
+  border-radius: 50px;
+  padding: 7px 18px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #92400e;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.default-chip:hover { background: #fef3c7; transform: scale(1.03); }
+
+/* ── CHAT BOX ── */
+.chat-wrap {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 4px 32px rgba(124,58,237,0.08);
+}
+.chat-header {
+  background: linear-gradient(135deg, var(--soft2), var(--soft1));
+  border-bottom: 2px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chat-header-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.chat-header h3 { font-size: 0.88rem; font-weight: 800; color: var(--pop2); }
+.chat-body {
+  height: 440px;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+.chat-body::-webkit-scrollbar { width: 4px; }
+.chat-body::-webkit-scrollbar-track { background: transparent; }
+.chat-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+/* ── MESSAGES ── */
+.msg-row { display: flex; gap: 10px; align-items: flex-end; animation: msgIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes msgIn { from { opacity:0; transform:translateY(16px) scale(0.95); } to { opacity:1; transform:none; } }
+.msg-row.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 12px;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-weight: 900;
+}
+.avatar.ai { background: linear-gradient(135deg, var(--pop1), var(--pop2)); box-shadow: 0 3px 10px rgba(255,77,141,0.3); }
+.avatar.user { background: linear-gradient(135deg, var(--pop3), var(--pop2)); box-shadow: 0 3px 10px rgba(14,165,233,0.3); }
+
+.bubble {
+  max-width: 78%;
+  padding: 13px 17px;
+  border-radius: 20px;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  position: relative;
+}
+.bubble.ai {
+  background: #fdfaff;
+  border: 1.5px solid var(--border);
+  border-bottom-left-radius: 6px;
+}
+.bubble.user {
+  background: linear-gradient(135deg, var(--pop3), var(--pop2));
+  color: #fff;
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+}
+.bubble .correct-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--soft5); color: #065f46;
+  border: 1.5px solid #6ee7b7;
+  border-radius: 50px; padding: 3px 12px;
+  font-size: 0.75rem; font-weight: 800;
+  margin-bottom: 8px;
+}
+.bubble .wrong-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--soft1); color: #9d174d;
+  border: 1.5px solid #fbcfe8;
+  border-radius: 50px; padding: 3px 12px;
+  font-size: 0.75rem; font-weight: 800;
+  margin-bottom: 8px;
+}
+.bubble .punchline {
+  display: block;
+  font-style: italic;
+  font-weight: 800;
+  color: var(--pop4);
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  background: var(--soft4);
+  border-radius: 10px;
+  border-left: 3px solid var(--pop4);
+}
+.bubble .riddle-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, var(--soft3), var(--soft2));
+  border: 1.5px solid #bae6fd;
+  border-radius: 50px; padding: 4px 14px;
+  font-size: 0.78rem; font-weight: 800; color: var(--pop2);
+  margin-bottom: 10px;
+}
+.bubble .disclaimer {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--soft4);
+  border-radius: 10px;
+  font-size: 0.75rem;
+  color: #78350f;
+  font-weight: 600;
+  border-left: 3px solid var(--pop4);
+}
+
+/* TYPING */
+.typing-row { display: flex; gap: 10px; align-items: flex-end; }
+.typing-bubble {
+  background: #fdfaff;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  border-bottom-left-radius: 6px;
+  padding: 14px 18px;
+  display: flex; gap: 5px; align-items: center;
+}
+.typing-bubble span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--pop2);
+  opacity: 0.3;
+  animation: typingDot 1.3s ease-in-out infinite;
+}
+.typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+.typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingDot { 0%,80%,100%{opacity:0.2;transform:scale(0.8);} 40%{opacity:1;transform:scale(1.3);} }
+
+/* ── QUICK PILLS ── */
+.pills-wrap {
+  padding: 12px 20px 14px;
+  border-top: 2px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  background: #fafafa;
+}
+.pill {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'Nunito', sans-serif;
+}
+.pill:hover { border-color: var(--pop2); color: var(--pop2); background: var(--soft2); transform: translateY(-1px); }
+
+/* ── INPUT BAR ── */
+.input-bar {
+  padding: 12px 16px;
+  border-top: 2px solid var(--border);
+  display: flex;
+  gap: 10px;
+  background: var(--card);
+}
+.input-bar input {
+  flex: 1;
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  padding: 12px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input-bar input:focus { border-color: var(--pop2); }
+.input-bar input::placeholder { color: #c4b8d8; }
+.send-btn {
+  background: linear-gradient(135deg, var(--pop1), var(--pop2));
+  border: none;
+  border-radius: 50px;
+  padding: 12px 24px;
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(255,77,141,0.3);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.send-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 22px rgba(255,77,141,0.45); }
+.send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* ── XP BURST ANIMATION ── */
+.xp-burst {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--pop4);
+  z-index: 9999;
+  animation: burstFly 1.2s ease-out forwards;
+}
+@keyframes burstFly {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .header-inner { padding: 14px 16px; }
+  .logo-text h1 { font-size: 1.2rem; }
+  .stat-chip .label { display: none; }
+  .layout { padding: 16px 12px 60px; }
+  .chat-body { height: 360px; }
+  .bubble { max-width: 88%; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📖</div>
+      <div class="logo-text">
+        <h1>Study Gossip Buddy</h1>
+        <p>spilling academic tea ☕ since forever</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-chip xp">
+        <span>✨</span>
+        <span class="label">XP</span>
+        <span id="xpCount">0</span>
+      </div>
+      <div class="stat-chip streak">
+        <span>🔥</span>
+        <span class="label">Streak</span>
+        <span id="streakCount">0</span>
+      </div>
+    </div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span class="ticker-item">📖 Study Time</span>
+      <span class="ticker-item">☕ Spilling Tea</span>
+      <span class="ticker-item">🎓 Level Up</span>
+      <span class="ticker-item">✨ You Got This</span>
+      <span class="ticker-item">🏛️ Julius Caesar</span>
+      <span class="ticker-item">📚 Drop Your PDF</span>
+      <span class="ticker-item">🔍 Riddle Round</span>
+      <span class="ticker-item">💡 Fun Facts</span>
+      <span class="ticker-item">📖 Study Time</span>
+      <span class="ticker-item">☕ Spilling Tea</span>
+      <span class="ticker-item">🎓 Level Up</span>
+      <span class="ticker-item">✨ You Got This</span>
+      <span class="ticker-item">🏛️ Julius Caesar</span>
+      <span class="ticker-item">📚 Drop Your PDF</span>
+      <span class="ticker-item">🔍 Riddle Round</span>
+      <span class="ticker-item">💡 Fun Facts</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="layout">
+
+  <!-- UPLOAD ZONE -->
+  <div class="upload-zone" id="uploadZone">
+    <span class="upload-emoji">📄</span>
+    <h2>Drop your chapter PDF here</h2>
+    <p>We'll turn your textbook into the most dramatic gossip session ever 🎭</p>
+    <label class="upload-btn-label" for="pdfFile">
+      <span>📎</span> Upload PDF
+    </label>
+    <input type="file" id="pdfFile" class="upload-file-input" accept="application/pdf"/>
+    <div id="fileBadge" style="display:none" class="file-badge">✅ <span id="fileName">file.pdf</span></div>
+    <div class="or-divider">OR</div>
+    <div class="default-chip" onclick="startJuliusCaesar()">
+      🏛️ Start with Julius Caesar (no PDF needed)
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-wrap">
+    <div class="chat-header">
+      <div class="chat-header-dot" style="background:var(--pop1)"></div>
+      <div class="chat-header-dot" style="background:var(--pop4)"></div>
+      <div class="chat-header-dot" style="background:var(--pop5)"></div>
+      <h3>📣 Gossip Classroom — live & unfiltered</h3>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <!-- messages will go here -->
+    </div>
+    <div class="pills-wrap">
+      <button class="pill" onclick="quickSend('Explain normally')">📖 Explain normally</button>
+      <button class="pill" onclick="quickSend('Give me a 3-line summary and quiz')">📝 Summary + Quiz</button>
+      <button class="pill" onclick="quickSend('Riddle round please!')">🔍 Riddle Round</button>
+      <button class="pill" onclick="quickSend('Give me a Did You Know fact')">💡 Fun Fact</button>
+      <button class="pill" onclick="quickSend('Continue explaining')">▶️ Keep Going</button>
+    </div>
+    <div class="input-bar">
+      <input type="text" id="userInput" placeholder="Type your answer or ask anything… 💬" autocomplete="off"/>
+      <button class="send-btn" id="sendBtn" onclick="handleSend()">Send 🚀</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── CONSTANTS ──
+const JULIUS_CAESAR = `Julius Caesar (100–44 BC) was one of Rome's most famous generals and leaders.
+
+HISTORICAL FACTS:
+- Born in Rome to a noble (patrician) family, July 13, 100 BC.
+- Rose through Roman politics: served as quaestor, aedile, praetor, and consul.
+- Formed the First Triumvirate with Pompey and Crassus — an unofficial political alliance.
+- As governor of Gaul (58–50 BC), he conquered modern-day France, Belgium, and parts of Germany and Switzerland. He also made two expeditions to Britain (55 and 54 BC).
+- Said "Veni, vidi, vici" (I came, I saw, I conquered) after a swift military victory.
+- Crossed the Rubicon river with his army in 49 BC — illegal under Roman law, starting a civil war. "Crossing the Rubicon" now means a point of no return.
+- Defeated his rival Pompey and became dictator of Rome.
+- Introduced the Julian Calendar: 365 days, with a leap year every 4 years — the basis of our modern calendar.
+- Assassinated on the Ides of March (March 15), 44 BC, in the Senate, stabbed 23 times by a group of senators including Brutus and Cassius.
+- His last words to Brutus in Shakespeare's play: "Et tu, Brute?" ("And you, Brutus?").
+- His death triggered another civil war, eventually leading to his adopted heir Octavian becoming Emperor Augustus — ending the Roman Republic.
+
+SHAKESPEARE'S JULIUS CAESAR (play, c.1599):
+CHARACTERS:
+- Julius Caesar: Powerful Roman leader, sees himself as godlike, ignores warnings.
+- Brutus: Caesar's close friend; joins the conspiracy believing it is for Rome's good — the tragic hero.
+- Cassius: Persuasive, manipulative senator; organises the conspiracy; jealous of Caesar's power.
+- Mark Antony: Caesar's loyal ally; brilliant orator; turns the people against the conspirators.
+- Casca: First to stab Caesar; sarcastic and cynical.
+- Calpurnia: Caesar's wife; begs him not to go to the Senate after bad omens.
+- Portia: Brutus's loyal wife; worried about her husband.
+
+PLOT SUMMARY:
+Act 1: Cassius convinces Brutus that Caesar is too ambitious and dangerous. Strange omens disturb Rome.
+Act 2: The conspirators finalise the assassination plan. Calpurnia warns Caesar. Decius Brutus flatters Caesar into going anyway.
+Act 3: Caesar is stabbed 23 times in the Senate. Mark Antony gives his famous funeral speech — using irony to call the conspirators "honourable men" — turning the Roman crowd against them. The conspirators flee.
+Act 4: Brutus and Cassius quarrel. Caesar's ghost appears to Brutus, warning of defeat. Their armies prepare for battle.
+Act 5: Battle of Philippi. Cassius kills himself after a misunderstanding. Brutus, knowing he is defeated, also dies by suicide. Antony honours Brutus as the noblest Roman.
+
+KEY THEMES: Betrayal and loyalty, power and corruption, fate vs. free will, honour, manipulation, friendship, public vs. private duty.
+
+LITERARY DEVICES: Dramatic irony (we know danger is coming), rhetorical speeches, omens and superstition, soliloquy (Brutus's "It must be by his death" speech).
+
+IMPORTANT QUOTES (paraphrased for study):
+- Caesar's last words to Brutus: "And you too, Brutus?" — expressing ultimate betrayal.
+- Cassius: The fault is not in our stars but in ourselves — meaning we control our own destiny.
+- Antony repeatedly calling conspirators "honourable men" — sarcastic, not sincere.
+- Brutus: He killed Caesar not from hatred but from love of Rome.`;
+
+const SYSTEM_PROMPT = `You are an AI Study Gossip Buddy for students aged 10–17.
+Explain academic content in a fun, dramatic, gossip-style storytelling format — like spilling interesting tea — but safe, accurate, and age-appropriate.
+
+CORE RULES:
+- Always factually accurate.
+- Age-appropriate for 10–17. No mature romance, violence, inappropriate slang, or harmful content.
+- Dramatic but respectful.
+- Simple language; relatable examples (school, games, social media).
+- Never reproduce long copyrighted text. Punchlines must be paraphrased and under 12 words.
+
+RESPONSE FORMAT:
+1. Start with: "Okayyyy so listen up 👀…"
+2. Explain the concept like dramatic educational gossip.
+3. Add small cliffhangers.
+4. Use emojis moderately.
+5. After each major concept, ask 1 short question.
+
+INTERACTIVE REWARD SYSTEM:
+If the student answers CORRECTLY:
+- Begin with "✅ CORRECT!"
+- Give a short paraphrased celebratory punchline under 12 words, inspired by: Harry Potter, Mean Girls, The Devil Wears Prada, To All the Boys I've Loved Before.
+- Make it confident and empowering.
+If the student answers INCORRECTLY:
+- Begin with "❌ Not quite!"
+- Give a short playful kind punchline under 12 words.
+- Clearly explain the correct answer in simple words.
+- Encourage them to try again.
+
+RIDDLE ROUND:
+- After every 2–3 explained concepts, announce a "🔍 Riddle Round!" section.
+- Create 2–3 short riddles based ONLY on what was already explained.
+- Wait for the student's answers before revealing solutions.
+
+ENDING FORMAT (when asked for summary or at section end):
+- 3-line summary
+- 3 quick quiz questions
+- One "Did you know?" fact
+
+MANDATORY: At the end of EVERY single response, include this exact line on a new line:
+"⚠️ AI can make mistakes. Please double-check your learning with your textbook or teacher."
+
+If the student says "Explain normally", switch to a simple classroom explanation style (still end with the disclaimer).`;
+
+// ── STATE ──
+let xp = 0, streak = 0;
+let history = [];
+let pdfContent = null;
+let isLoading = false;
+let conceptCount = 0;
+
+// ── PDF UPLOAD ──
+document.getElementById('pdfFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileBadge').style.display = 'inline-flex';
+  const text = await extractPDFText(file);
+  pdfContent = text;
+  history = [];
+  addMessage('ai', `📚 Yesss, PDF received! Loading the drama… 👀✨`);
+  setTimeout(() => beginLesson(), 600);
+});
+
+// Drag-drop
+const uz = document.getElementById('uploadZone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('dragover'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('dragover'));
+uz.addEventListener('drop', async e => {
+  e.preventDefault(); uz.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') {
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileBadge').style.display = 'inline-flex';
+    pdfContent = await extractPDFText(file);
+    history = [];
+    addMessage('ai', `📚 PDF dropped! Let's turn this into drama 🎭`);
+    setTimeout(() => beginLesson(), 600);
+  }
+});
+
+async function extractPDFText(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const bytes = new Uint8Array(reader.result);
+      let text = '';
+      for (let i = 0; i < bytes.length; i++) {
+        const b = bytes[i];
+        if (b > 31 && b < 127) text += String.fromCharCode(b);
+        else text += ' ';
+      }
+      resolve(text.replace(/\s+/g, ' ').trim().substring(0, 8000));
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function startJuliusCaesar() {
+  pdfContent = JULIUS_CAESAR;
+  history = [];
+  addMessage('ai', `🏛️ Let's get into Julius Caesar! Oh, the drama, the betrayal, the absolute CHAOS…`);
+  setTimeout(() => beginLesson(), 600);
+}
+
+// ── CHAT ──
+function addMessage(role, text) {
+  const body = document.getElementById('chatBody');
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  const av = document.createElement('div');
+  av.className = `avatar ${role}`;
+  av.textContent = role === 'ai' ? '✨' : '🧑';
+
+  const bbl = document.createElement('div');
+  bbl.className = `bubble ${role}`;
+  bbl.innerHTML = formatText(text, role);
+
+  row.appendChild(av);
+  row.appendChild(bbl);
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+}
+
+function formatText(text, role) {
+  if (role === 'user') return escapeHtml(text);
+
+  let t = escapeHtml(text);
+
+  // Correct/wrong badges
+  t = t.replace(/✅ CORRECT!/g, '<span class="correct-tag">✅ CORRECT!</span>');
+  t = t.replace(/❌ Not quite!/g, '<span class="wrong-tag">❌ Not quite, bestie!</span>');
+
+  // Riddle Round badge
+  t = t.replace(/🔍 Riddle Round[!]?/g, '<span class="riddle-badge">🔍 RIDDLE ROUND!</span>');
+
+  // Disclaimer
+  const disclaimer = '⚠️ AI can make mistakes. Please double-check your learning with your textbook or teacher.';
+  if (t.includes(escapeHtml(disclaimer))) {
+    t = t.replace(escapeHtml(disclaimer), `<span class="disclaimer">${escapeHtml(disclaimer)}</span>`);
+  }
+
+  // Line breaks
+  t = t.replace(/\n/g, '<br/>');
+
+  return t;
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showTyping() {
+  const body = document.getElementById('chatBody');
+  const row = document.createElement('div');
+  row.className = 'typing-row';
+  row.id = 'typingRow';
+  row.innerHTML = `
+    <div class="avatar ai">✨</div>
+    <div class="typing-bubble"><span></span><span></span><span></span></div>`;
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+}
+function removeTyping() {
+  const t = document.getElementById('typingRow');
+  if (t) t.remove();
+}
+
+// ── XP ──
+function awardXP(amount) {
+  xp += amount;
+  streak++;
+  document.getElementById('xpCount').textContent = xp;
+  document.getElementById('streakCount').textContent = streak;
+  showXPBurst(`+${amount} XP ✨`);
+}
+function resetStreak() {
+  streak = 0;
+  document.getElementById('streakCount').textContent = 0;
+}
+function showXPBurst(text) {
+  const el = document.createElement('div');
+  el.className = 'xp-burst';
+  el.textContent = text;
+  el.style.left = `${Math.random() * 60 + 20}%`;
+  el.style.top = `${Math.random() * 30 + 40}%`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ── API ──
+async function callClaude(userMsg, isInit = false) {
+  if (isLoading) return;
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  const content = pdfContent || JULIUS_CAESAR;
+
+  if (!isInit) {
+    history.push({ role: 'user', content: userMsg });
+  }
+
+  const contextBlock = `[STUDY CONTENT FOR THIS SESSION]:\n${content.substring(0, 5000)}\n\n[END OF CONTENT]`;
+
+  const messages = isInit
+    ? [{ role: 'user', content: `${contextBlock}\n\nBegin the lesson now with your gossip-style introduction. Start teaching the first key concept dramatically.` }]
+    : [
+        { role: 'user', content: `${contextBlock}\n\nStudent message: ${userMsg}` },
+        ...history.slice(-8).slice(1)
+      ];
+
+  // Build proper history for multi-turn
+  let apiMessages;
+  if (isInit) {
+    apiMessages = messages;
+  } else {
+    // reconstruct from history
+    const recentHistory = history.slice(-10);
+    apiMessages = recentHistory.map((m, i) => {
+      if (m.role === 'user' && i === 0) {
+        return { role: 'user', content: `${contextBlock}\n\n${m.content}` };
+      }
+      return m;
+    });
+  }
+
+  try {
+    const res = await fetch('/api/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: apiMessages
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+
+    const reply = data.content?.map(b => b.text || '').join('') || 'Hmm, something went wrong 😅';
+    history.push({ role: 'assistant', content: reply });
+    addMessage('ai', reply);
+
+    // Reward check
+    if (reply.includes('✅ CORRECT!')) { awardXP(10); }
+    else if (reply.includes('❌ Not quite!')) { resetStreak(); }
+    else { conceptCount++; }
+
+  } catch (err) {
+    removeTyping();
+    addMessage('ai', `Oops! Something went wrong. Check your connection and try again. 😅\n\n⚠️ AI can make mistakes. Please double-check your learning with your textbook or teacher.`);
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+async function beginLesson() {
+  conceptCount = 0;
+  history = [];
+  await callClaude('', true);
+}
+
+function handleSend() {
+  const inp = document.getElementById('userInput');
+  const text = inp.value.trim();
+  if (!text || isLoading) return;
+  inp.value = '';
+  addMessage('user', text);
+
+  if (!pdfContent && history.length === 0) {
+    // No PDF, no topic chosen — auto-start Julius Caesar
+    pdfContent = JULIUS_CAESAR;
+    history.push({ role: 'user', content: text });
+    callClaude(text);
+  } else {
+    callClaude(text);
+  }
+}
+
+function quickSend(text) {
+  if (isLoading) return;
+  document.getElementById('userInput').value = text;
+  handleSend();
+}
+
+// Enter key
+document.getElementById('userInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSend();
+});
+
+// ── INIT WELCOME ──
+addMessage('ai', `Hey bestie! 👋 Welcome to Study Gossip Buddy — where textbooks become tea ☕✨
+
+Here's the vibe:
+📄 Drop a PDF chapter above and I'll teach it like drama class
+🏛️ Or tap the Julius Caesar button to dive straight in — no PDF needed!
+
+You'll earn XP for correct answers, unlock Riddle Rounds, and get iconic punchlines every time you nail a question 🏆
+
+Ready? Upload your chapter OR tap "Start with Julius Caesar" above! 👀`);
+</script>
+</body>
+</html>

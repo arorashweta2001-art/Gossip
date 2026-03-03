@@ -1,0 +1,9 @@
+{
+  "name": "study-gossip-buddy",
+  "version": "1.0.0",
+  "description": "AI Study Gossip Buddy for students aged 10-17",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
